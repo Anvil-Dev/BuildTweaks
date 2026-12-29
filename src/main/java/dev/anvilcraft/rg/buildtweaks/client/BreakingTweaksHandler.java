@@ -30,8 +30,9 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
+import java.util.Queue;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
  * Pure-NeoForge handler for all Tweakeroo-equivalent block breaking tweaks:
@@ -46,7 +47,7 @@ public final class BreakingTweaksHandler {
     private static boolean blockReachModified = false;
     private static boolean entityReachModified = false;
 
-    private static final Deque<BlockPos> pendingBreakReplace = new ArrayDeque<>();
+    private static final Queue<BlockPos> pendingBreakReplace = new ConcurrentLinkedQueue<>();
 
     private BreakingTweaksHandler() {
     }
@@ -113,7 +114,7 @@ public final class BreakingTweaksHandler {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && event.getPlayer() != null
             && event.getPlayer().getUUID().equals(mc.player.getUUID())) {
-            pendingBreakReplace.addLast(event.getPos().immutable());
+            pendingBreakReplace.add(event.getPos().immutable());
         }
     }
 
@@ -136,9 +137,9 @@ public final class BreakingTweaksHandler {
         wasAttackDown = attackDown;
 
         // Break Replace: place offhand or first hotbar block into the vacated position
-        while (!pendingBreakReplace.isEmpty()) {
-            BlockPos pos = pendingBreakReplace.pollFirst();
-            if (pos != null && level.getBlockState(pos).canBeReplaced()) {
+        BlockPos pos;
+        while ((pos = pendingBreakReplace.poll()) != null) {
+            if (level.getBlockState(pos).canBeReplaced()) {
                 InteractionHand hand = resolveReplacementHand(player);
                 if (hand != null) {
                     BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
@@ -165,30 +166,48 @@ public final class BreakingTweaksHandler {
     private static void syncReachAttributes(Minecraft mc, LocalPlayer player) {
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null) return;
-        ServerPlayer serverPlayer = server.getPlayerList().getPlayer(player.getUUID());
-        if (serverPlayer == null) return;
 
-        AttributeInstance blockReach = serverPlayer.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
-        if (blockReach != null) {
-            if (BuildTweaksRules.blockReachOverride) {
-                blockReach.setBaseValue(BuildTweaksRules.blockReachDistance);
-                blockReachModified = true;
-            } else if (blockReachModified) {
-                blockReach.setBaseValue(Attributes.BLOCK_INTERACTION_RANGE.value().getDefaultValue());
-                blockReachModified = false;
-            }
+        boolean blockOverride = BuildTweaksRules.blockReachOverride;
+        double blockDist = BuildTweaksRules.blockReachDistance;
+        boolean entityOverride = BuildTweaksRules.entityReachOverride;
+        double entityDist = BuildTweaksRules.entityReachDistance;
+
+        if (!blockOverride && !blockReachModified && !entityOverride && !entityReachModified) {
+            return;
         }
 
-        AttributeInstance entityReach = serverPlayer.getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
-        if (entityReach != null) {
-            if (BuildTweaksRules.entityReachOverride) {
-                entityReach.setBaseValue(BuildTweaksRules.entityReachDistance);
-                entityReachModified = true;
-            } else if (entityReachModified) {
-                entityReach.setBaseValue(Attributes.ENTITY_INTERACTION_RANGE.value().getDefaultValue());
-                entityReachModified = false;
+        boolean restoreBlock = !blockOverride && blockReachModified;
+        boolean restoreEntity = !entityOverride && entityReachModified;
+        blockReachModified = blockOverride;
+        entityReachModified = entityOverride;
+        UUID playerId = player.getUUID();
+
+        server.execute(() -> {
+            ServerPlayer serverPlayer = server.getPlayerList().getPlayer(playerId);
+            if (serverPlayer == null) return;
+
+            AttributeInstance blockReach = serverPlayer.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
+            if (blockReach != null) {
+                if (blockOverride) {
+                    if (blockReach.getBaseValue() != blockDist) {
+                        blockReach.setBaseValue(blockDist);
+                    }
+                } else if (restoreBlock) {
+                    blockReach.setBaseValue(Attributes.BLOCK_INTERACTION_RANGE.value().getDefaultValue());
+                }
             }
-        }
+
+            AttributeInstance entityReach = serverPlayer.getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
+            if (entityReach != null) {
+                if (entityOverride) {
+                    if (entityReach.getBaseValue() != entityDist) {
+                        entityReach.setBaseValue(entityDist);
+                    }
+                } else if (restoreEntity) {
+                    entityReach.setBaseValue(Attributes.ENTITY_INTERACTION_RANGE.value().getDefaultValue());
+                }
+            }
+        });
     }
 
     @SubscribeEvent

@@ -38,44 +38,48 @@ public final class BuildTweaksClient {
             .defaultKeys(InputConstants.KEY_B, InputConstants.KEY_C)
             .context(KeyContext.INGAME)
             .triggerMode(TriggerMode.PRESS)
+            .ordered(true)
             .cancelFurther(true)
             .onTrigger(() -> Minecraft.getInstance().gui.setScreen(RGConfigScreen.openNamespace(null, BuildTweaks.MODID)))
             .build());
 
-        // B + W — Open AnvilLib Radial Wheel menu
+        // B + V — Open AnvilLib Radial Wheel menu
         km.register(ChordKeybind.builder(BuildTweaks.MODID + ":open_wheel")
             .namespace(BuildTweaks.MODID)
             .category("hotkeys")
             .displayName(Component.translatable("build_tweaks.keybind.open_wheel"))
-            .defaultKeys(InputConstants.KEY_B, InputConstants.KEY_W)
+            .defaultKeys(InputConstants.KEY_B, InputConstants.KEY_V)
             .context(KeyContext.INGAME)
             .triggerMode(TriggerMode.PRESS)
+            .ordered(true)
             .cancelFurther(true)
             .onTrigger(BuildTweaksWheel::open)
             .build());
 
-        // B + F — Toggle Flexible Block Placement
+        // B + P — Toggle Flexible Block Placement
         km.register(ChordKeybind.builder(BuildTweaks.MODID + ":toggle_flexible")
             .namespace(BuildTweaks.MODID)
             .category("hotkeys")
             .displayName(Component.translatable("build_tweaks.keybind.toggle_flexible"))
-            .defaultKeys(InputConstants.KEY_B, InputConstants.KEY_F)
+            .defaultKeys(InputConstants.KEY_B, InputConstants.KEY_P)
             .context(KeyContext.INGAME)
             .triggerMode(TriggerMode.PRESS)
+            .ordered(true)
             .cancelFurther(true)
-            .onTrigger(() -> BuildTweaksWheel.toggleBoolRule("flexibleBlockPlacement"))
+            .onTrigger(() -> BuildTweaksWheel.toggleBoolRule("flexible_block_placement"))
             .build());
 
-        // B + A — Toggle Accurate Block Placement
+        // B + K — Toggle Accurate Block Placement
         km.register(ChordKeybind.builder(BuildTweaks.MODID + ":toggle_accurate")
             .namespace(BuildTweaks.MODID)
             .category("hotkeys")
             .displayName(Component.translatable("build_tweaks.keybind.toggle_accurate"))
-            .defaultKeys(InputConstants.KEY_B, InputConstants.KEY_A)
+            .defaultKeys(InputConstants.KEY_B, InputConstants.KEY_K)
             .context(KeyContext.INGAME)
             .triggerMode(TriggerMode.PRESS)
+            .ordered(true)
             .cancelFurther(true)
-            .onTrigger(() -> BuildTweaksWheel.toggleBoolRule("accurateBlockPlacement"))
+            .onTrigger(() -> BuildTweaksWheel.toggleBoolRule("accurate_block_placement"))
             .build());
 
         // B + R — Cycle Placement Restriction Mode
@@ -86,6 +90,7 @@ public final class BuildTweaksClient {
             .defaultKeys(InputConstants.KEY_B, InputConstants.KEY_R)
             .context(KeyContext.INGAME)
             .triggerMode(TriggerMode.PRESS)
+            .ordered(true)
             .cancelFurther(true)
             .onTrigger(BuildTweaksWheel::cyclePlacementMode)
             .build());
@@ -98,8 +103,9 @@ public final class BuildTweaksClient {
             .defaultKeys(InputConstants.KEY_B, InputConstants.KEY_G)
             .context(KeyContext.INGAME)
             .triggerMode(TriggerMode.PRESS)
+            .ordered(true)
             .cancelFurther(true)
-            .onTrigger(() -> BuildTweaksWheel.toggleBoolRule("placementGrid"))
+            .onTrigger(() -> BuildTweaksWheel.toggleBoolRule("placement_grid"))
             .build());
 
         // B + X — Toggle Breaking Restriction
@@ -110,8 +116,9 @@ public final class BuildTweaksClient {
             .defaultKeys(InputConstants.KEY_B, InputConstants.KEY_X)
             .context(KeyContext.INGAME)
             .triggerMode(TriggerMode.PRESS)
+            .ordered(true)
             .cancelFurther(true)
-            .onTrigger(() -> BuildTweaksWheel.toggleBoolRule("breakingRestriction"))
+            .onTrigger(() -> BuildTweaksWheel.toggleBoolRule("breaking_restriction"))
             .build());
     }
 }
