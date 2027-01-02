@@ -103,5 +103,12 @@
   "build_tweaks.rolling_gate.rule.overlay_color": "Overlay Color",
   "build_tweaks.rolling_gate.rule.overlay_color.desc": "Primary ARGB hex color for 5-way grid lines",
   "build_tweaks.rolling_gate.rule.highlight_color": "Highlight Color",
-  "build_tweaks.rolling_gate.rule.highlight_color.desc": "ARGB hex color for active quadrant and anchor highlight"
+  "build_tweaks.rolling_gate.rule.highlight_color.desc": "ARGB hex color for active quadrant and anchor highlight",
+
+  "build_tweaks.enum.placement_restriction_mode.face": "FACE",
+  "build_tweaks.enum.placement_restriction_mode.column": "COLUMN",
+  "build_tweaks.enum.placement_restriction_mode.line": "LINE",
+  "build_tweaks.enum.placement_restriction_mode.plane": "PLANE",
+  "build_tweaks.enum.placement_restriction_mode.layer": "LAYER",
+  "build_tweaks.enum.placement_restriction_mode.diag": "DIAG"
 }

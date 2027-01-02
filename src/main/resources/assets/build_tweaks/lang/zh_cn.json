@@ -103,5 +103,12 @@
   "build_tweaks.rolling_gate.rule.overlay_color": "叠加层颜色",
   "build_tweaks.rolling_gate.rule.overlay_color.desc": "五区网格线的主 ARGB 十六进制颜色",
   "build_tweaks.rolling_gate.rule.highlight_color": "高亮颜色",
-  "build_tweaks.rolling_gate.rule.highlight_color.desc": "激活区域与锚点高亮的 ARGB 十六进制颜色"
+  "build_tweaks.rolling_gate.rule.highlight_color.desc": "激活区域与锚点高亮的 ARGB 十六进制颜色",
+
+  "build_tweaks.enum.placement_restriction_mode.face": "面",
+  "build_tweaks.enum.placement_restriction_mode.column": "柱",
+  "build_tweaks.enum.placement_restriction_mode.line": "线",
+  "build_tweaks.enum.placement_restriction_mode.plane": "平面",
+  "build_tweaks.enum.placement_restriction_mode.layer": "层",
+  "build_tweaks.enum.placement_restriction_mode.diag": "对角"
 }

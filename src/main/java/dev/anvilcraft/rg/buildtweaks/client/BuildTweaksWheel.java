@@ -33,49 +33,49 @@ public final class BuildTweaksWheel {
             .withoutFocus()
             .action(
                 "flexible",
-                label("build_tweaks.wheel.flexible", BuildTweaksRules.flexibleBlockPlacement),
+                Component.translatable("build_tweaks.wheel.flexible"),
                 toggleRenderer(Items.PISTON, BuildTweaksRules.flexibleBlockPlacement),
                 ctx -> toggleBoolRule("flexible_block_placement")
             )
             .action(
                 "accurate",
-                label("build_tweaks.wheel.accurate", BuildTweaksRules.accurateBlockPlacement),
+                Component.translatable("build_tweaks.wheel.accurate"),
                 toggleRenderer(Items.COMPASS, BuildTweaksRules.accurateBlockPlacement),
                 ctx -> toggleBoolRule("accurate_block_placement")
             )
             .action(
                 "fast",
-                label("build_tweaks.wheel.fast", BuildTweaksRules.fastBlockPlacement),
+                Component.translatable("build_tweaks.wheel.fast"),
                 toggleRenderer(Items.SUGAR, BuildTweaksRules.fastBlockPlacement),
                 ctx -> toggleBoolRule("fast_block_placement")
             )
             .action(
                 "restriction",
-                label("build_tweaks.wheel.restriction", BuildTweaksRules.placementRestriction),
+                Component.translatable("build_tweaks.wheel.restriction"),
                 toggleRenderer(Items.BARRIER, BuildTweaksRules.placementRestriction),
                 ctx -> toggleBoolRule("placement_restriction")
             )
             .action(
                 "grid",
-                label("build_tweaks.wheel.grid", BuildTweaksRules.placementGrid),
+                Component.translatable("build_tweaks.wheel.grid"),
                 toggleRenderer(Items.IRON_BARS, BuildTweaksRules.placementGrid),
                 ctx -> toggleBoolRule("placement_grid")
             )
             .action(
                 "angel",
-                label("build_tweaks.wheel.angel", BuildTweaksRules.angelBlock),
+                Component.translatable("build_tweaks.wheel.angel"),
                 toggleRenderer(Items.FEATHER, BuildTweaksRules.angelBlock),
                 ctx -> toggleBoolRule("angel_block")
             )
             .action(
                 "scaffold",
-                label("build_tweaks.wheel.scaffold", BuildTweaksRules.scaffoldPlace),
+                Component.translatable("build_tweaks.wheel.scaffold"),
                 toggleRenderer(Items.SCAFFOLDING, BuildTweaksRules.scaffoldPlace),
                 ctx -> toggleBoolRule("scaffold_place")
             )
             .action(
                 "cycle_mode",
-                Component.translatable("build_tweaks.wheel.cycle_mode", BuildTweaksRules.placementRestrictionMode),
+                Component.translatable("build_tweaks.wheel.cycle_mode", localizedMode(BuildTweaksRules.placementRestrictionMode)),
                 modeRenderer(Items.REPEATER, BuildTweaksRules.placementRestrictionMode),
                 ctx -> cyclePlacementMode()
             )
@@ -83,10 +83,18 @@ public final class BuildTweaksWheel {
         CONTROLLER.openTap(menu);
     }
 
+    private static Component localizedMode(String mode) {
+        String key = "build_tweaks.enum.placement_restriction_mode." + mode.toLowerCase(java.util.Locale.ROOT);
+        return Component.translatableWithFallback(key, mode);
+    }
+
     private static WheelEntryRenderer toggleRenderer(ItemLike item, boolean enabled) {
         ItemStack stack = new ItemStack(item);
-        String badge = enabled ? "ON" : "OFF";
-        int color = enabled ? 0xFF4ADE80 : 0xFFF87171;
+        String badge = Component.translatableWithFallback(
+            enabled ? "rolling_gate.gui.state.on" : "rolling_gate.gui.state.off",
+            enabled ? "ON" : "OFF"
+        ).getString();
+        int color = enabled ? 0xFF4ADE80 : 0xFFFF6B6B;
         return (graphics, pose, width, height) -> {
             graphics.item(stack, -8, -10);
             Font font = Minecraft.getInstance().font;
@@ -96,15 +104,12 @@ public final class BuildTweaksWheel {
 
     private static WheelEntryRenderer modeRenderer(ItemLike item, String mode) {
         ItemStack stack = new ItemStack(item);
+        String badge = localizedMode(mode).getString();
         return (graphics, pose, width, height) -> {
             graphics.item(stack, -8, -10);
             Font font = Minecraft.getInstance().font;
-            graphics.text(font, mode, -font.width(mode) / 2, 7, 0xFF38BDF8, true);
+            graphics.text(font, badge, -font.width(badge) / 2, 7, 0xFF38BDF8, true);
         };
-    }
-
-    private static Component label(String key, boolean enabled) {
-        return Component.translatable(key).append(Component.literal(enabled ? " [ON]" : " [OFF]"));
     }
 
     @SuppressWarnings("unchecked")
